@@ -46,7 +46,8 @@ export interface RouteFitInput {
   budgetKRW: number
   users: number
   requestsPerUserPerDay: number
-  operationMode: OperationMode
+  /** 미선택 허용 (사용자가 직접 골라야 진행) */
+  operationMode?: OperationMode
   managedProvider?: ManagedProvider
   /** 선호 모델 공급자 (복수). 비어 있으면 무관 = 전체 비교 */
   modelVendors: ModelVendor[]
@@ -55,8 +56,8 @@ export interface RouteFitInput {
   preferredHighModelId?: string
   tasks: TaskKey[]
   otherTask?: { name: string; profile: OtherProfileKey }
-  qualityPriority: QualityPriority
-  dataExport: DataExport
+  qualityPriority?: QualityPriority
+  dataExport?: DataExport
   expert: ExpertOverrides
 }
 

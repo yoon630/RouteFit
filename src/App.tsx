@@ -7,15 +7,16 @@ import type { RouteFitInput } from './types'
 // 화면 전환은 순수 클라이언트 상태로 관리 (무백엔드 SPA).
 type Screen = 'landing' | 'input' | 'results'
 
+// 디폴트는 전부 비움 — 사용자가 직접 입력/선택해야 진행 가능 (Input에서 검증)
 const DEFAULT_INPUT: RouteFitInput = {
-  budgetKRW: 3_000_000,
-  users: 1000,
-  requestsPerUserPerDay: 5,
-  operationMode: 'agnostic',
+  budgetKRW: 0,
+  users: 0,
+  requestsPerUserPerDay: 0,
+  operationMode: undefined,
   modelVendors: [],
-  tasks: ['enterprise_qa', 'doc_analysis'],
-  qualityPriority: 'balanced',
-  dataExport: 'limited',
+  tasks: [],
+  qualityPriority: undefined,
+  dataExport: undefined,
   expert: { enabled: false },
 }
 

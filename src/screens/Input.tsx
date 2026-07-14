@@ -64,6 +64,21 @@ const OTHER_PROFILE_OPTS: { key: OtherProfileKey; label: string }[] = [
   { key: 'expert', label: '직접 입력(전문가)' },
 ]
 
+// 필수 입력 검증 — 사용자가 직접 채워야 진행 가능
+function validateInput(v: RouteFitInput): string[] {
+  const m: string[] = []
+  if (!(v.budgetKRW > 0)) m.push('월 운영 예산')
+  if (!(v.users > 0)) m.push('예상 사용자 수')
+  if (!(v.requestsPerUserPerDay > 0)) m.push('1인당 일평균 요청')
+  if (!v.operationMode) m.push('운영 방식')
+  else if (v.operationMode === 'managed' && !v.managedProvider) m.push('관리형 클라우드')
+  const hasTask = v.tasks.length > 0 || !!(v.otherTask && v.otherTask.name.trim())
+  if (!hasTask) m.push('주요 업무')
+  if (!v.qualityPriority) m.push('품질 우선순위')
+  if (!v.dataExport) m.push('데이터 반출')
+  return m
+}
+
 export default function Input({ value, onChange, onSubmit, onBack }: InputProps) {
   const set = <K extends keyof RouteFitInput>(key: K, v: RouteFitInput[K]) =>
     onChange({ ...value, [key]: v })
@@ -103,6 +118,9 @@ export default function Input({ value, onChange, onSubmit, onBack }: InputProps)
   const otherOn = value.otherTask != null
   const toggleOther = () =>
     set('otherTask', otherOn ? undefined : { name: '', profile: 'long_short' })
+
+  const missing = validateInput(value)
+  const valid = missing.length === 0
 
   return (
     <div className="mx-auto max-w-content px-5 py-6">
@@ -144,18 +162,24 @@ export default function Input({ value, onChange, onSubmit, onBack }: InputProps)
           </div>
 
           <Field label="월 운영 예산" hint="결과를 예산 대비로 색칠해요">
-            <NumberInput value={value.budgetKRW} onChange={(v) => set('budgetKRW', v)} unit="KRW / 월" />
+            <NumberInput
+              value={value.budgetKRW}
+              onChange={(v) => set('budgetKRW', v)}
+              unit="KRW / 월"
+              placeholder="예: 3,000,000"
+            />
           </Field>
 
           <div className="grid grid-cols-2 gap-3">
             <Field label="예상 사용자 수">
-              <NumberInput value={value.users} onChange={(v) => set('users', v)} unit="명" />
+              <NumberInput value={value.users} onChange={(v) => set('users', v)} unit="명" placeholder="예: 1,000" />
             </Field>
             <Field label="1인당 일평균 요청">
               <NumberInput
                 value={value.requestsPerUserPerDay}
                 onChange={(v) => set('requestsPerUserPerDay', v)}
                 unit="회"
+                placeholder="예: 5"
               />
             </Field>
           </div>
@@ -172,7 +196,7 @@ export default function Input({ value, onChange, onSubmit, onBack }: InputProps)
                 <div className="mb-2 text-[11.5px] font-bold text-brand-700">어느 클라우드?</div>
                 <Segmented
                   options={PROVIDERS}
-                  value={value.managedProvider ?? 'aws'}
+                  value={value.managedProvider}
                   onChange={(v) => set('managedProvider', v)}
                 />
               </div>
@@ -278,9 +302,19 @@ export default function Input({ value, onChange, onSubmit, onBack }: InputProps)
           {/* expert section */}
           {value.expert.enabled && <ExpertSection value={value} onChange={onChange} />}
 
+          {!valid && (
+            <div className="mt-[18px] rounded-panel border border-[#F6D98A] bg-[#FFF7E8] px-3.5 py-2.5 text-[12px] font-semibold text-[#B7791F]">
+              입력이 필요해요 · {missing.join(' · ')}
+            </div>
+          )}
           <button
             onClick={onSubmit}
-            className="mt-[18px] w-full rounded-[14px] bg-[linear-gradient(90deg,#38BDF8,#0EA5E9)] py-[15px] text-[15px] font-extrabold text-white shadow-cta"
+            disabled={!valid}
+            className={`mt-3 w-full rounded-[14px] py-[15px] text-[15px] font-extrabold text-white transition ${
+              valid
+                ? 'bg-[linear-gradient(90deg,#38BDF8,#0EA5E9)] shadow-cta'
+                : 'cursor-not-allowed bg-[#CBD5E1]'
+            }`}
           >
             전략 설계하기 →
           </button>
@@ -364,33 +398,37 @@ function NumberInput({
   value,
   onChange,
   unit,
+  placeholder,
 }: {
   value: number
   onChange: (v: number) => void
   unit?: string
+  placeholder?: string
 }) {
-  // 문자열로 제어해서 빈 칸 허용 + 앞자리 0 정리 ("01"·"010" 방지)
-  const [text, setText] = useState(() => (value === 0 ? '' : String(value)))
+  // 숫자만 저장(text=digits), 표시는 천단위 콤마. 빈 칸 허용 + 앞자리 0 정리.
+  const [text, setText] = useState(() => (value > 0 ? String(value) : ''))
 
-  // 외부에서 value가 바뀌면 반영 (사용자가 입력 중인 값은 건드리지 않음)
   useEffect(() => {
-    if (Number(text || '0') !== value) setText(value === 0 ? '' : String(value))
+    if (Number(text || '0') !== value) setText(value > 0 ? String(value) : '')
   }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handle = (raw: string) => {
-    const cleaned = raw.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '')
-    setText(cleaned)
-    onChange(cleaned === '' ? 0 : Number(cleaned))
+    const digits = raw.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '')
+    setText(digits)
+    onChange(digits === '' ? 0 : Number(digits))
   }
+
+  const display = text === '' ? '' : Number(text).toLocaleString('en-US')
 
   return (
     <div className="flex items-center justify-between rounded-[12px] border border-[#E3E8EE] bg-white px-3.5 py-2.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-tint">
       <input
         type="text"
         inputMode="numeric"
-        value={text}
+        value={display}
+        placeholder={placeholder}
         onChange={(e) => handle(e.target.value)}
-        className="w-full bg-transparent text-sm outline-none"
+        className="w-full bg-transparent text-sm outline-none placeholder:text-ink-soft"
       />
       {unit && <span className="ml-2 shrink-0 text-[12.5px] text-ink-soft">{unit}</span>}
     </div>
@@ -403,7 +441,7 @@ function Segmented<T extends string>({
   onChange,
 }: {
   options: { key: T; label: string }[]
-  value: T
+  value: T | undefined
   onChange: (v: T) => void
 }) {
   return (

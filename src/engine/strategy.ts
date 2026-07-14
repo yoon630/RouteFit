@@ -85,7 +85,7 @@ export function buildRecommendation(input: RouteFitInput): Recommendation {
   const heavyName = getModel(heavyModelId)?.display_name ?? heavyModelId
 
   // --- 후보 정의 ---
-  const managedRejected = input.dataExport !== 'allowed' || input.operationMode === 'self'
+  const managedRejected = (input.dataExport ?? 'allowed') !== 'allowed' || input.operationMode === 'self'
   const cascadeLatencyBad =
     input.expert.enabled && input.expert.maxLatencyMs != null && input.expert.maxLatencyMs < LATENCY_CASCADE_MIN_MS
   const hasEval = !!(input.expert.enabled && input.expert.hasEvalData)
@@ -181,7 +181,7 @@ export function buildRecommendation(input: RouteFitInput): Recommendation {
   }
 
   // --- 점수화 (§10) ---
-  const weights = qualityWeights(input.qualityPriority)
+  const weights = qualityWeights(input.qualityPriority ?? 'balanced')
   const eligible = candidates.filter((s) => s.status !== 'rejected')
   const maxCost = Math.max(...eligible.map((s) => s.costUSD?.base ?? 0), 1)
   const qs = eligible.map((s) => s.qualityEst)

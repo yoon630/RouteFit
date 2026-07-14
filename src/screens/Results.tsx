@@ -146,9 +146,9 @@ export default function Results({ input, onBack }: ResultsProps) {
             <h2 className="text-[24px] font-extrabold tracking-tight">{picked.name}</h2>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <ConfidenceBadge level={confidence.overall} />
-              <Chip>{OP_LABEL[input.operationMode]}</Chip>
-              <Chip>{EXPORT_LABEL[input.dataExport]}</Chip>
-              <Chip>{QUALITY_LABEL[input.qualityPriority]}</Chip>
+              <Chip>{OP_LABEL[input.operationMode ?? 'agnostic']}</Chip>
+              <Chip>{EXPORT_LABEL[input.dataExport ?? 'allowed']}</Chip>
+              <Chip>{QUALITY_LABEL[input.qualityPriority ?? 'balanced']}</Chip>
             </div>
           </div>
           <div className="min-w-[150px] text-right">

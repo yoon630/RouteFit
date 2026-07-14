@@ -15,13 +15,13 @@ function inputSummary(input: RouteFitInput) {
     budget_krw: input.budgetKRW,
     users: input.users,
     requests_per_user_per_day: input.requestsPerUserPerDay,
-    operation_mode: input.operationMode,
+    operation_mode: input.operationMode ?? null,
     managed_provider: input.managedProvider ?? null,
     model_vendors: input.modelVendors,
     tasks: input.tasks,
     other_task: input.otherTask ?? null,
-    quality_priority: input.qualityPriority,
-    data_export: input.dataExport,
+    quality_priority: input.qualityPriority ?? null,
+    data_export: input.dataExport ?? null,
     expert: input.expert.enabled ? input.expert : { enabled: false },
   }
 }
