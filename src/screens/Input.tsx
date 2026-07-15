@@ -29,6 +29,7 @@ type InputProps = {
   onChange: (next: RouteFitInput) => void
   onSubmit: () => void
   onBack: () => void
+  onHome: () => void
 }
 
 const OP_MODES: { key: OperationMode; label: string }[] = [
@@ -79,7 +80,7 @@ function validateInput(v: RouteFitInput): string[] {
   return m
 }
 
-export default function Input({ value, onChange, onSubmit, onBack }: InputProps) {
+export default function Input({ value, onChange, onSubmit, onBack, onHome }: InputProps) {
   const set = <K extends keyof RouteFitInput>(key: K, v: RouteFitInput[K]) =>
     onChange({ ...value, [key]: v })
 
@@ -126,9 +127,13 @@ export default function Input({ value, onChange, onSubmit, onBack }: InputProps)
     <div className="mx-auto max-w-content px-5 py-6">
       {/* header */}
       <div className="mb-4 flex items-center justify-between">
-        <div className="text-lg font-extrabold tracking-tight">
+        <button
+          onClick={onHome}
+          aria-label="홈으로"
+          className="text-lg font-extrabold tracking-tight transition hover:opacity-70"
+        >
           Route<span className="text-brand-600">Fit</span>
-        </div>
+        </button>
         <button onClick={onBack} className="text-xs font-semibold text-ink-soft hover:text-ink-muted">
           ← 랜딩
         </button>

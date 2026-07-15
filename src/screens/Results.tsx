@@ -29,6 +29,7 @@ import {
 type ResultsProps = {
   input: RouteFitInput
   onBack: () => void
+  onHome: () => void
 }
 
 const OP_LABEL: Record<OperationMode, string> = {
@@ -102,7 +103,7 @@ const SOURCE_EXPLAIN: Record<string, { label: string; why: string }> = {
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString()}`
 
-export default function Results({ input, onBack }: ResultsProps) {
+export default function Results({ input, onBack, onHome }: ResultsProps) {
   const rec = useMemo(() => buildRecommendation(input), [input])
   const { picked, strategies, confidence, baselineHighUSD } = rec
   const download = downloadFile
@@ -137,9 +138,13 @@ export default function Results({ input, onBack }: ResultsProps) {
         >
           ← 입력 수정
         </button>
-        <div className="text-lg font-extrabold tracking-tight">
+        <button
+          onClick={onHome}
+          aria-label="홈으로"
+          className="text-lg font-extrabold tracking-tight transition hover:opacity-70"
+        >
           Route<span className="text-brand-600">Fit</span>
-        </div>
+        </button>
       </div>
 
       {/* recommendation hero */}

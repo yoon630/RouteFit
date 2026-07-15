@@ -34,10 +34,13 @@ export default function App() {
           onChange={setInput}
           onSubmit={() => setScreen('results')}
           onBack={() => setScreen('landing')}
+          onHome={() => setScreen('landing')}
         />
       )}
 
-      {screen === 'results' && <Results input={input} onBack={() => setScreen('input')} />}
+      {screen === 'results' && (
+        <Results input={input} onBack={() => setScreen('input')} onHome={() => setScreen('landing')} />
+      )}
     </div>
   )
 }
