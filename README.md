@@ -5,7 +5,9 @@
 > **"Routing is not just choosing a model.
 > It is designing how quality, cost and risk are allocated."**
 
-![status](https://img.shields.io/badge/status-WIP-orange) ![stack](https://img.shields.io/badge/stack-React%20%2B%20Vite-38BDF8) ![backend](https://img.shields.io/badge/backend-none-brightgreen) ![license](https://img.shields.io/badge/license-MIT-black)
+![status](https://img.shields.io/badge/status-MVP%20live-brightgreen) ![stack](https://img.shields.io/badge/stack-React%20%2B%20Vite-38BDF8) ![backend](https://img.shields.io/badge/backend-none-brightgreen) ![license](https://img.shields.io/badge/license-MIT-black)
+
+**▶ 라이브 데모: https://yoon630.github.io/RouteFit/**
 
 ---
 
@@ -37,7 +39,7 @@ RouteFit이 답하는 질문은 하나 위 계층입니다.
 | **공식 가격 기반 비용 시뮬레이션** | 단일 / 라우팅 / 캐스케이드 / 하이브리드 비용 비교 |
 | **Cost–Quality Frontier** | 정답 하나가 아니라 전략들의 비용 vs 품질 지도 |
 | **설명 가능한 추천 (Decision Trace)** | 채택뿐 아니라 탈락한 전략과 그 사유까지 공개 |
-| **라우팅 흐름 시각화** | 추천 구조를 React Flow 다이어그램 + mermaid로 출력 |
+| **라우팅 흐름 시각화** | 공통 그래프 데이터를 커스텀 SVG로 그리고, 동일 그래프를 mermaid로도 출력 |
 | **Data Readiness 진단** | 보유 데이터 수준에 따라 실현 가능한 방식만 추천 |
 | **구현 산출물 다운로드** | `routing-plan.json` · `litellm-config.yaml` · PoC 계획 · 데이터셋 템플릿 |
 | **무백엔드 · 프라이버시** | 입력값이 브라우저 밖으로 나가지 않음. 서버·비용 0 |
@@ -127,8 +129,8 @@ RouteFit의 결과 화면은 **왜 뽑혔고 무엇이 왜 탈락했는지**를 
 
 - **채널 분리** — 같은 모델도 Anthropic Direct / AWS Bedrock / Vertex 등 구매 채널에 따라 가격이 다릅니다.
 - **Last-known-good** — 공식 페이지 파싱이 실패해도 직전 검증 스냅샷을 계속 사용.
-- **정직한 표기** — "최신 가격"이라 쓰지 않고 **마지막 확인 시점**을 명시합니다. (현재 카탈로그는 2026-07-13 기준 manual seed이며, 자동 동기화 파이프라인으로 official-verified 승격 예정)
-- 가격 계산에는 브라우저에서 동작하는 [`@pydantic/genai-prices`](https://github.com/pydantic/genai-prices) 번들 데이터를 활용해 **백엔드 없이** 계산합니다.
+- **정직한 표기** — "최신 가격"이라 쓰지 않고 **마지막 확인 시점**을 명시합니다. (현재 카탈로그는 **공식 가격 출처를 바탕으로 수동 검증한 스냅샷** — `catalog/pricing.seed.json`, 2026-07-13 기준)
+- 이 스냅샷을 앱에 번들해 **백엔드 없이** 클라이언트에서 비용을 계산합니다. 자동 동기화 파이프라인(빌드타임)은 [`docs/pricing-catalog.md`](./docs/pricing-catalog.md)에 설계돼 있으며 아직 미구현입니다.
 
 ---
 
@@ -271,8 +273,8 @@ RouteFit은 보유 데이터 수준에 따라 추천 가능한 방식을 다르�
 
 - **프론트엔드**: React 18 + Vite + Tailwind CSS
 - **백엔드**: 없음 — 순수 클라이언트. 입력값이 브라우저 밖으로 나가지 않습니다.
-- **가격 계산**: `@pydantic/genai-prices` (브라우저 번들) + 자체 pricing-rules 카탈로그
-- **가격 동기화**: 빌드타임 Node 어댑터 + GitHub Actions (런타임 아님)
+- **가격 계산**: 공식 가격 기반 수동 검증 스냅샷(`catalog/pricing.seed.json`)을 번들 → 클라이언트에서 계산
+- **가격 동기화**: 빌드타임 Node 어댑터 파이프라인은 설계만 됨 (미구현, `docs/pricing-catalog.md`)
 - **배포**: GitHub Pages / Vercel 정적 호스팅 (무료)
 - **디자인**: 라이트 모드, 밝은 하늘색 강조 (`#38BDF8`)
 
@@ -289,11 +291,11 @@ RouteFit은 보유 데이터 수준에 따라 추천 가능한 방식을 다르�
 
 ## 시작하기
 
-> ⚠️ 현재 설계·문서 단계입니다. 구현 코드는 준비 중입니다.
+> ✅ **MVP 구현 완료 · 배포됨** — [라이브 데모](https://yoon630.github.io/RouteFit/). 랜딩 → 조건 입력 → 추천 결과까지 동작합니다.
 
 ```bash
-git clone <repo-url>
-cd routefit
+git clone https://github.com/yoon630/RouteFit.git
+cd RouteFit
 npm install
 npm run dev
 ```
@@ -325,7 +327,7 @@ AWS·Microsoft·Google의 지원 모델·리전·가격·기능은 변경될 수
 - Vertex AI Model Optimizer & Global Endpoint (Gemini Enterprise Agent Platform) — Google Cloud.
 
 **Tooling**
-- [pydantic/genai-prices](https://github.com/pydantic/genai-prices) — LLM 가격 데이터 패키지.
+- [pydantic/genai-prices](https://github.com/pydantic/genai-prices) — LLM 가격 데이터 패키지 (가격 규칙 구조 설계 시 참고, 런타임 의존성 아님).
 
 ---
 
