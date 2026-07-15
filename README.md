@@ -330,7 +330,7 @@ AWS·Microsoft·Google의 지원 모델·리전·가격·기능은 변경될 수
 - [pydantic/genai-prices](https://github.com/pydantic/genai-prices) — LLM 가격 데이터 패키지 (가격 규칙 구조 설계 시 참고, 런타임 의존성 아님).
 
 **Design (UX/UI)**
-- [토스 앱빌더 UX 가이드](https://developers-apps-in-toss.toss.im/design/prepare/deus.md) — 클린 라이트 UI 톤·컴포넌트 감각 참고 (강조색은 타사 브랜드색을 피해 하늘색으로 재구성).
+- [토스 앱빌더 UX 가이드](https://developers-apps-in-toss.toss.im/design/prepare/design.html) — 클린 라이트 UI 톤·컴포넌트 감각 참고 (강조색은 타사 브랜드색을 피해 하늘색으로 재구성).
 
 ---
 
