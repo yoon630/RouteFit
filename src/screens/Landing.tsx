@@ -6,6 +6,8 @@ type LandingProps = {
   onStart: () => void
 }
 
+const REPO_URL = 'https://github.com/yoon630/RouteFit'
+
 const conditionChips = ['예산', '트래픽', '품질 목표', '응답 지연', '데이터 반출', '클라우드']
 const recChips = ['아키텍처', '추천 모델', '월 비용 범위', '필요 데이터', 'PoC 계획']
 
@@ -39,7 +41,12 @@ export default function Landing({ onStart }: LandingProps) {
           <span className="rounded-pill border border-[#DCF0FB] bg-brand-tint px-2.5 py-[5px] text-[11px] font-extrabold text-brand-700">
             Open Source · 무료
           </span>
-          <a href="#" className="text-ink-muted no-underline">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-ink-muted no-underline hover:text-brand-600"
+          >
             GitHub ↗
           </a>
         </div>
@@ -67,8 +74,10 @@ export default function Landing({ onStart }: LandingProps) {
             전략 설계 시작 →
           </button>
           <a
-            href="#"
-            className="inline-flex items-center gap-1.5 rounded-[13px] border border-[#E3E8EE] bg-white px-6 py-3.5 text-[14.5px] font-extrabold text-ink no-underline"
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-[13px] border border-[#E3E8EE] bg-white px-6 py-3.5 text-[14.5px] font-extrabold text-ink no-underline hover:border-brand"
           >
             GitHub에서 보기
           </a>
