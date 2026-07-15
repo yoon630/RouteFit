@@ -107,6 +107,10 @@ export default function Results({ input, onBack }: ResultsProps) {
   const { picked, strategies, confidence, baselineHighUSD } = rec
   const download = downloadFile
 
+  // 흐름도에 표시할 전략 (기본 = 추천, Decision Trace 클릭으로 전환)
+  const [selectedKey, setSelectedKey] = useState(picked.key)
+  const selectedStrategy = strategies.find((s) => s.key === selectedKey) ?? picked
+
   const saving =
     picked.costUSD && baselineHighUSD
       ? Math.round((1 - picked.costUSD.base / baselineHighUSD) * 100)
@@ -186,28 +190,44 @@ export default function Results({ input, onBack }: ResultsProps) {
           <span className="text-[12px] font-semibold text-ink-soft">{strategies.length}개 후보</span>
         </SecTitle>
         <p className="-mt-2 mb-4 text-[12px] text-ink-soft">
-          채택된 것뿐 아니라 <b className="text-ink-muted">탈락한 전략과 그 이유</b>까지 모두 공개합니다
+          채택된 것뿐 아니라 <b className="text-ink-muted">탈락한 전략과 그 이유</b>까지 모두 공개합니다 ·{' '}
+          <b className="text-brand-600">전략을 클릭하면 아래 흐름도가 바뀝니다</b>
         </p>
         <div>
           {traced.map((s) => (
-            <TraceRow key={s.key} s={s} />
+            <TraceRow
+              key={s.key}
+              s={s}
+              selected={s.key === selectedKey}
+              onClick={() => setSelectedKey(s.key)}
+            />
           ))}
         </div>
       </Card>
 
-      {/* routing flow */}
-      {picked.plan && (picked.plan.lightModelId || picked.plan.heavyModelId) && (
-        <Card>
-          <SecTitle icon="→">
-            추천 라우팅 흐름{' '}
-            <span className="text-[12px] font-semibold text-ink-soft">· routing-plan</span>
-          </SecTitle>
-          <RoutingFlow strategy={picked} lightName={rec.lightModelName} heavyName={rec.heavyModelName} />
-          <div className="mt-2 text-center text-[11px] text-ink-soft">
-            추천 전략의 요청 경로 · 다운로드 산출물엔 동일 그래프의 mermaid 동봉 예정
-          </div>
-        </Card>
-      )}
+      {/* routing flow (선택된 전략) */}
+      <Card>
+        <SecTitle icon="→">
+          라우팅 흐름{' '}
+          <span className="text-[12px] font-semibold text-ink-soft">· {selectedStrategy.name}</span>
+          {selectedStrategy.key === picked.key && (
+            <span className="rounded-pill bg-brand-tint px-2 py-0.5 text-[11px] font-bold text-brand-600">추천</span>
+          )}
+        </SecTitle>
+        <RoutingFlow strategy={selectedStrategy} lightName={rec.lightModelName} heavyName={rec.heavyModelName} />
+        <div className="mt-2 text-center text-[11px] text-ink-soft">
+          {selectedStrategy.key === picked.key ? (
+            'Decision Trace에서 다른 전략을 눌러 흐름을 비교해보세요 · 다운로드 산출물엔 동일 그래프의 mermaid 동봉'
+          ) : (
+            <>
+              추천이 아닌 <b className="text-ink-muted">비교용</b> 흐름 ·{' '}
+              <button onClick={() => setSelectedKey(picked.key)} className="font-bold text-brand-600 hover:text-brand-700">
+                추천 전략으로 돌아가기
+              </button>
+            </>
+          )}
+        </div>
+      </Card>
 
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
         {/* cost comparison */}
@@ -387,23 +407,37 @@ const STATUS_STYLE: Record<StrategyStatus, { label: string; cls: string }> = {
   rejected: { label: '탈락', cls: 'bg-[#F5F7F9] text-ink-soft' },
 }
 
-function TraceRow({ s }: { s: StrategyResult }) {
+function TraceRow({
+  s,
+  selected,
+  onClick,
+}: {
+  s: StrategyResult
+  selected: boolean
+  onClick: () => void
+}) {
   const st = STATUS_STYLE[s.status]
   const isOut = s.status === 'rejected'
   const detail = s.rejectReason ?? s.reasons[0]?.text ?? ''
   return (
-    <div className="grid grid-cols-[74px_1fr] items-start gap-3 border-t border-hairline py-3 first:border-t-0">
-      <div className={`rounded-[8px] py-1 text-center text-[11px] font-extrabold ${st.cls}`}>{st.label}</div>
+    <button
+      onClick={onClick}
+      className={`grid w-full grid-cols-[74px_1fr] items-start gap-3 border-t border-hairline py-3 text-left transition first:border-t-0 ${
+        selected ? 'rounded-panel bg-brand-tint2 ring-1 ring-brand' : 'hover:bg-canvas'
+      }`}
+    >
+      <div className={`ml-1 rounded-[8px] py-1 text-center text-[11px] font-extrabold ${st.cls}`}>{st.label}</div>
       <div>
         <div className={`text-[13.5px] font-bold ${isOut ? 'text-ink-soft line-through decoration-[#D4DDE6]' : 'text-ink'}`}>
           {s.name}
           {s.costUSD && !isOut && (
             <span className="ml-2 text-[12px] font-semibold text-ink-soft">{usd(s.costUSD.base)}/mo</span>
           )}
+          {selected && <span className="ml-2 text-[11px] font-bold text-brand-600">▼ 흐름 표시 중</span>}
         </div>
         {detail && <div className="mt-0.5 text-[12.5px] leading-snug text-ink-muted">{detail}</div>}
       </div>
-    </div>
+    </button>
   )
 }
 
